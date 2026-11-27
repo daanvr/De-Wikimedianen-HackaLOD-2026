@@ -6,6 +6,7 @@
     import { pointAt } from '@/explorer/data.js';
     import { monsoonAt } from '@/explorer/ship.js';
     import { ICON_PATHS, groupIcon, groupName } from '@/explorer/groups.js';
+    import { trackEvent } from '@/services/analytics.js';
     import { newAchievements } from './achievements.js';
     import { createCrew } from './crew.js';
     import { loadGame } from './data.js';
@@ -193,6 +194,7 @@
     function checkAchievements() {
         for (const achievement of newAchievements(gameStats(), earned)) {
             earned.add(achievement.id);
+            trackEvent('game', 'achievement', achievement.id);
             sound.ting();
             addToast({
                 kind : 'achievement',
@@ -675,6 +677,8 @@
         sound.setMuted(isMuted.value);
 
         const saved = isNew ? null : loadProgress();
+
+        trackEvent('game', isNew ? 'start' : 'continue');
 
         if (isNew) {
             clearProgress();

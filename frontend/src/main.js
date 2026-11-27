@@ -9,6 +9,9 @@ import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from '@/app.vue';
 import { router } from '@/router.js';
+import { initAnalytics } from '@/services/analytics.js';
+
+initAnalytics();
 
 const app = createApp(App);
 

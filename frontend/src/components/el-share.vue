@@ -1,8 +1,9 @@
 <script setup>
-    import { inject, onBeforeUnmount, ref, watch } from 'vue';
+    import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import QRCode from 'qrcode';
     import ElIcon from '@/components/el-icon.vue';
     import ElLightbox from '@/components/el-lightbox.vue';
+    import { trackEvent } from '@/services/analytics.js';
 
     const COPIED_MS = 2000;
 
@@ -32,6 +33,7 @@
             return;
         }
 
+        trackEvent('share', 'copy', props.url);
         isCopied.value = true;
         clearTimeout(copiedTimer);
         copiedTimer = setTimeout(() => {
@@ -53,6 +55,10 @@
 
     watch(() => props.url, renderQrCode, {
         immediate : true
+    });
+
+    onMounted(() => {
+        trackEvent('share', 'open', props.url);
     });
 
     onBeforeUnmount(() => {

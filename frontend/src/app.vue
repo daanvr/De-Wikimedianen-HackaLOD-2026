@@ -1,8 +1,9 @@
 <script setup>
-    import { computed, onBeforeUnmount, onMounted, provide, ref, watchEffect } from 'vue';
+    import { computed, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import ElMap from '@/components/el-map.vue';
     import ElMenu from '@/components/el-menu.vue';
+    import { trackPageView } from '@/services/analytics.js';
     import { pageTitle } from '@/services/page-title.js';
     import { useStore } from '@/store.js';
 
@@ -66,6 +67,16 @@
     // Also runs again when the data has loaded, so a page opened directly gets its title too
     watchEffect(() => {
         document.title = pageTitle(route, store, t);
+    });
+
+    // Counted once the data has loaded, so the view has its real title; runs after the title is set
+    watch(() => [route.fullPath, store.loading], () => {
+        if (!store.loading) {
+            trackPageView(window.location.href, document.title);
+        }
+    }, {
+        flush : 'post',
+        immediate : true
     });
 
     onMounted(() => {
